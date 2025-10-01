@@ -153,6 +153,8 @@ const HomePage: React.FC = () => {
                 <Button 
                   variant="outlined" 
                   size="large"
+                  href="/CapabilityStatement.pdf"
+                  download="CapabilityStatement.pdf"
                   sx={{ 
                     color: 'white', 
                     borderColor: 'white',
@@ -165,7 +167,7 @@ const HomePage: React.FC = () => {
                   }}
                 >
                   Download Capability Statement
-                </Button>
+                </Button>                
               </Box>
             </Grid>
             <Grid item xs={12} md={5}>
