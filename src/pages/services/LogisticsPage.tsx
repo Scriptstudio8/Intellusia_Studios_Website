@@ -156,14 +156,6 @@ const LogisticsPage: React.FC = () => {
         <Container maxWidth="lg">
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={8}>
-              <Chip 
-                label="NAIC 541614" 
-                sx={{ 
-                  bgcolor: 'rgba(255,255,255,0.2)', 
-                  color: 'white',
-                  mb: 2,
-                }}
-              />
               <Typography variant="h1" gutterBottom sx={{ fontSize: { xs: '2.5rem', md: '3.5rem' } }}>
                 Logistics Consulting Services
               </Typography>

@@ -33,7 +33,6 @@ const HomePage: React.FC = () => {
   const services = [
     {
       title: 'Custom Software Development',
-      code: 'NAIC 541511',
       icon: <Code sx={{ fontSize: 40 }} />,
       description: 'Enterprise-grade applications tailored to government and commercial requirements with security-first architecture.',
       features: ['Legacy Modernization', 'API Development', 'Cloud Migration', 'Agile Delivery'],
@@ -42,7 +41,6 @@ const HomePage: React.FC = () => {
     },
     {
       title: 'Managed IT Services',
-      code: 'NAIC 541513',
       icon: <Security sx={{ fontSize: 40 }} />,
       description: '24/7 infrastructure monitoring and management with enterprise-level support and cybersecurity protection.',
       features: ['24/7 Monitoring', 'Cybersecurity', 'Help Desk', 'Disaster Recovery'],
@@ -51,7 +49,6 @@ const HomePage: React.FC = () => {
     },
     {
       title: 'Logistics Consulting',
-      code: 'NAIC 541614',
       icon: <LocalShipping sx={{ fontSize: 40 }} />,
       description: 'Supply chain optimization and distribution strategies that reduce costs and improve operational efficiency.',
       features: ['Supply Chain Analytics', 'Route Optimization', 'Inventory Management', 'Cost Reduction'],
@@ -219,7 +216,7 @@ const HomePage: React.FC = () => {
               Our Core Services
             </Typography>
             <Typography variant="h6" color="text.secondary">
-              Comprehensive technology solutions aligned with federal NAIC codes
+              Comprehensive technology solutions for government and enterprise
             </Typography>
           </Box>
           <Grid container spacing={4}>
@@ -237,21 +234,15 @@ const HomePage: React.FC = () => {
                   }}
                 >
                   <CardContent sx={{ flexGrow: 1 }}>
-                    <Box 
-                      sx={{ 
-                        display: 'flex', 
-                        alignItems: 'center', 
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
                         mb: 2,
                         color: service.color,
                       }}
                     >
                       {service.icon}
-                      <Chip 
-                        label={service.code} 
-                        size="small" 
-                        sx={{ ml: 'auto' }}
-                        color="primary"
-                      />
                     </Box>
                     <Typography variant="h5" gutterBottom fontWeight={600}>
                       {service.title}

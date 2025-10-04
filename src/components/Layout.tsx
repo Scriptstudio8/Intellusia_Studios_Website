@@ -35,7 +35,6 @@ interface SubmenuItem {
   label: string;
   path: string;
   icon?: React.ReactElement;
-  code?: string;
 }
 
 interface NavigationItem {
@@ -69,19 +68,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           label: 'Custom Software Development',
           path: '/services/custom-software',
           icon: <Code />,
-          code: 'NAIC 541511',
         },
         {
           label: 'Managed IT Services',
           path: '/services/managed-it',
           icon: <Security />,
-          code: 'NAIC 541513',
         },
         {
           label: 'Logistics Consulting',
           path: '/services/logistics',
           icon: <LocalShipping />,
-          code: 'NAIC 541614',
         },
       ],
     },
@@ -150,9 +146,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                       }}
                     >
                       {subItem.icon && <Box sx={{ mr: 1 }}>{subItem.icon}</Box>}
-                      <ListItemText 
-                        primary={subItem.label} 
-                        secondary={subItem.code || ''}
+                      <ListItemText
+                        primary={subItem.label}
                       />
                     </ListItemButton>
                   ))}
@@ -258,11 +253,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                               <Typography variant="body2" fontWeight={500}>
                                 {subItem.label}
                               </Typography>
-                              {subItem.code && (
-                                <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                                  {subItem.code}
-                                </Typography>
-                              )}
                             </Box>
                           </Box>
                         ))}
