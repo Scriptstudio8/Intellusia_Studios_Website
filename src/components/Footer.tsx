@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
             <Box>
               <IconButton 
                 sx={{ color: 'white' }}
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/company/intellusia-studios"
                 target="_blank"
                 aria-label="LinkedIn"
               >
@@ -144,13 +144,15 @@ const Footer: React.FC = () => {
               <Link
                 color="inherit"
                 underline="hover"
+                href="/CapabilityStatement.pdf"
+                download="CapabilityStatement.pdf"
                 sx={{ cursor: 'pointer' }}
               >
                 Capability Statement
               </Link>
               <Link
                 color="inherit"
-                underline="hover"
+                underline="hover"               
                 sx={{ cursor: 'pointer' }}
               >
                 White Papers
