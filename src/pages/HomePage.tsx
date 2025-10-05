@@ -62,9 +62,9 @@ const HomePage: React.FC = () => {
   //   { value: '0+', label: 'Government Contracts' },
   // ];
 
-  const partners = [
-   '',
-  ];
+  // const partners = [
+  //  '',
+  // ];
 
   return (
     <Box>
@@ -97,16 +97,20 @@ const HomePage: React.FC = () => {
                 managed IT services, and logistics optimization.
               </Typography>
               <Box sx={{ display: 'flex', gap: 1, mb: 4, flexWrap: 'wrap' }}>
-                <Chip 
-                  label="FedRAMP Ready" 
+                <Chip
+                  label="FedRAMP Ready"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
-                <Chip 
-                  label="SOC 2 Compliant" 
+                <Chip
+                  label="SOC 2 Compliant"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
-                <Chip 
-                  label="NIST Framework" 
+                <Chip
+                  label="NIST Framework"
+                  sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
+                />
+                <Chip
+                  label="ISO Certified"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
               </Box>
@@ -315,7 +319,7 @@ const HomePage: React.FC = () => {
       </Box>
 
       {/* Partners Section */}
-      <Box sx={{ bgcolor: 'background.default', py: 6 }}>
+      {/* <Box sx={{ bgcolor: 'background.default', py: 6 }}>
         <Container maxWidth="lg">
           <Box sx={{ textAlign: 'center' }}>
             <Typography variant="h5" gutterBottom>
@@ -323,11 +327,11 @@ const HomePage: React.FC = () => {
             </Typography>
             <Box sx={{ display: 'flex', gap: 3, justifyContent: 'center', flexWrap: 'wrap', mt: 3 }}>
               {partners.map((partner) => (
-                <Chip 
+                <Chip
                   key={partner}
-                  label={partner} 
-                  sx={{ 
-                    px: 2, 
+                  label={partner}
+                  sx={{
+                    px: 2,
                     py: 1,
                     fontSize: '0.9rem',
                   }}
@@ -336,7 +340,7 @@ const HomePage: React.FC = () => {
             </Box>
           </Box>
         </Container>
-      </Box>
+      </Box> */}
 
       {/* CTA Section */}
       <Box

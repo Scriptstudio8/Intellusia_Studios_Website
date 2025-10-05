@@ -187,13 +187,13 @@ const Footer: React.FC = () => {
               >
                 Careers
               </Link>
-              <Link
+              {/* <Link
                 color="inherit"
                 underline="hover"
                 sx={{ cursor: 'pointer' }}
               >
                 Partners
-              </Link>
+              </Link> */}
             </Box>
           </Grid>
 

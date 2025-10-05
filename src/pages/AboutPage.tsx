@@ -42,12 +42,6 @@ const AboutPage: React.FC = () => {
       image: 'HN',
 
     },
-    {
-      name: 'Anh Hong',
-      role: 'Lead Software Architect',
-      bio: '15+ years in software development and architecture.',
-      image: 'AH',
-    },
   ];
 
   const values = [
@@ -87,12 +81,12 @@ const AboutPage: React.FC = () => {
     'NIST 800-171',
   ];
 
-  const partners = [
-    'IN-Progress',
-    'AWS Advanced',
-    'Microsoft Cloud',
-    'Google Cloud',
-  ];
+  // const partners = [
+  //   'IN-Progress',
+  //   'AWS Advanced',
+  //   'Microsoft Cloud',
+  //   'Google Cloud',
+  // ];
 
   return (
     <Box>
@@ -180,9 +174,9 @@ const AboutPage: React.FC = () => {
           <Typography variant="h2" gutterBottom textAlign="center">
             Leadership Team
           </Typography>
-          <Grid container spacing={4} sx={{ mt: 2 }}>
+          <Grid container spacing={4} sx={{ mt: 2, justifyContent: 'center' }}>
             {leadership.map((leader) => (
-              <Grid item xs={12} sm={6} md={3} key={leader.name}>
+              <Grid item xs={12} sm={6} md={4} key={leader.name}>
                 <Card sx={{ height: '100%', textAlign: 'center' }}>
                   <CardContent>
                     <Avatar
@@ -262,7 +256,7 @@ const AboutPage: React.FC = () => {
                 ))}
               </Box>
             </Grid>
-            <Grid item xs={12} md={6}>
+            {/* <Grid item xs={12} md={6}>
               <Typography variant="h4" gutterBottom>
                 Technology Partners
               </Typography>
@@ -277,13 +271,13 @@ const AboutPage: React.FC = () => {
                   />
                 ))}
               </Box>
-            </Grid>
+            </Grid> */}
           </Grid>
         </Container>
       </Box>
 
       {/* Stats */}
-      <Box sx={{ py: 8, bgcolor: 'primary.main', color: 'white' }}>
+      {/* <Box sx={{ py: 8, bgcolor: 'primary.main', color: 'white' }}>
         <Container maxWidth="lg">
           <Grid container spacing={4}>
             <Grid item xs={6} md={3}>
@@ -312,7 +306,7 @@ const AboutPage: React.FC = () => {
             </Grid>
           </Grid>
         </Container>
-      </Box>
+      </Box> */}
     </Box>
   );
 };
