@@ -10,8 +10,6 @@ import {
   CardActions,
   Chip,
   Paper,
-  Avatar,
-  Rating,
 } from '@mui/material';
 import {
   Code,
@@ -62,30 +60,6 @@ const HomePage: React.FC = () => {
     { value: '0%', label: 'Client Satisfaction' },
     { value: '24/7', label: 'Support Available' },
     { value: '0+', label: 'Government Contracts' },
-  ];
-
-  const testimonials = [
-    {
-      name: 'Sarah Johnson',
-      role: 'IT Director',
-      company: 'Federal Agency',
-      content: 'Intellusia Studios transformed our legacy systems with modern cloud solutions. Their expertise in government compliance was invaluable.',
-      rating: 5,
-    },
-    {
-      name: 'Michael Chen',
-      role: 'Operations Manager',
-      company: 'Fortune 500 Company',
-      content: 'The managed IT services have reduced our downtime by 85%. Their proactive monitoring catches issues before they impact our business.',
-      rating: 5,
-    },
-    {
-      name: 'Jennifer Williams',
-      role: 'Supply Chain Director',
-      company: 'Logistics Corporation',
-      content: 'Their logistics consulting helped us optimize our distribution network, resulting in 30% cost reduction in the first year.',
-      rating: 5,
-    },
   ];
 
   const partners = [
@@ -336,42 +310,6 @@ const HomePage: React.FC = () => {
                 </Typography>
               </Paper>
             </Grid>
-          </Grid>
-        </Container>
-      </Box>
-
-      {/* Testimonials Section */}
-      <Box sx={{ py: 8 }}>
-        <Container maxWidth="lg">
-          <Box sx={{ textAlign: 'center', mb: 6 }}>
-            <Typography variant="h2" gutterBottom>
-              Client Success Stories
-            </Typography>
-          </Box>
-          <Grid container spacing={4}>
-            {testimonials.map((testimonial, index) => (
-              <Grid item xs={12} md={4} key={index}>
-                <Paper sx={{ p: 3, height: '100%' }}>
-                  <Rating value={testimonial.rating} readOnly sx={{ mb: 2 }} />
-                  <Typography variant="body1" paragraph>
-                    "{testimonial.content}"
-                  </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'center', mt: 'auto' }}>
-                    <Avatar sx={{ mr: 2, bgcolor: 'primary.main' }}>
-                      {testimonial.name[0]}
-                    </Avatar>
-                    <Box>
-                      <Typography variant="subtitle2">
-                        {testimonial.name}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {testimonial.role}, {testimonial.company}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Paper>
-              </Grid>
-            ))}
           </Grid>
         </Container>
       </Box>
