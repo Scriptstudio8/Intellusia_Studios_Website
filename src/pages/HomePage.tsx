@@ -87,7 +87,7 @@ const HomePage: React.FC = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(30, 58, 95, 0.4)',
+            backgroundColor: 'rgba(30, 58, 143, 0.4)',
             zIndex: 1,
           },
         }}
@@ -344,7 +344,7 @@ const HomePage: React.FC = () => {
       {/* CTA Section */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #00bcd4 0%, #008ba3 100%)',
+          background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
           color: 'white',
           py: 8,
           textAlign: 'center',

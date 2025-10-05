@@ -3,16 +3,16 @@ import { createTheme } from '@mui/material/styles';
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#1e3a5f', // Professional navy blue
-      light: '#4a6fa5',
-      dark: '#0a1929',
+      main: '#1e3a8f', // Deep professional blue
+      light: '#3b82f6',
+      dark: '#1e293b',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#00bcd4', // Modern cyan
-      light: '#62efff',
-      dark: '#008ba3',
-      contrastText: '#000000',
+      main: '#f97316', // Energetic orange
+      light: '#fb923c',
+      dark: '#ea580c',
+      contrastText: '#ffffff',
     },
     error: {
       main: '#f44336',
@@ -27,7 +27,7 @@ const theme = createTheme({
       main: '#4caf50',
     },
     background: {
-      default: '#f5f7fa',
+      default: '#f8fafc',
       paper: '#ffffff',
     },
     text: {
@@ -92,9 +92,9 @@ const theme = createTheme({
           fontSize: '1rem',
         },
         containedPrimary: {
-          boxShadow: '0 2px 8px rgba(30, 58, 95, 0.15)',
+          boxShadow: '0 2px 8px rgba(30, 58, 143, 0.15)',
           '&:hover': {
-            boxShadow: '0 4px 12px rgba(30, 58, 95, 0.25)',
+            boxShadow: '0 4px 12px rgba(30, 58, 143, 0.25)',
           },
         },
       },

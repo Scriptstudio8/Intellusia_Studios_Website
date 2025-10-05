@@ -230,7 +230,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                             key={subItem.label}
                             sx={{
                               px: 2,
-                              py: 1.5,
+                              py: 1.5, 
                               color: 'text.primary',
                               cursor: 'pointer',
                               display: 'flex',

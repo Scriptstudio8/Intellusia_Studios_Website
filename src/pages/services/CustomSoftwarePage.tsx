@@ -139,7 +139,7 @@ const CustomSoftwarePage: React.FC = () => {
       {/* Hero Section */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #1e3a5f 0%, #4a6fa5 100%)',
+          background: 'linear-gradient(135deg, #1e3a8f 0%, #3b82f6 100%)',
           color: 'white',
           pt: 12,
           pb: 8,
@@ -373,7 +373,7 @@ const CustomSoftwarePage: React.FC = () => {
       {/* CTA Section */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #00bcd4 0%, #008ba3 100%)',
+          background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
           color: 'white',
           py: 8,
           textAlign: 'center',

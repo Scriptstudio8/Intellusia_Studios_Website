@@ -400,7 +400,7 @@ const LogisticsPage: React.FC = () => {
       {/* CTA Section */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #1e3a5f 0%, #4a6fa5 100%)',
+          background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
           color: 'white',
           py: 8,
           textAlign: 'center',
