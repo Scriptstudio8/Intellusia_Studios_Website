@@ -98,19 +98,19 @@ const HomePage: React.FC = () => {
               </Typography>
               <Box sx={{ display: 'flex', gap: 1, mb: 4, flexWrap: 'wrap' }}>
                 <Chip
-                  label="FedRAMP Ready"
+                  label="FedRAMP"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
                 <Chip
-                  label="SOC 2 Compliant"
+                  label="SOC"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
                 <Chip
-                  label="NIST Framework"
+                  label="NIST"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
                 <Chip
-                  label="ISO Certified"
+                  label="ISO"
                   sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white' }}
                 />
               </Box>
