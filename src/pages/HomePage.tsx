@@ -56,10 +56,7 @@ const HomePage: React.FC = () => {
   ];
 
   const stats = [
-    { value: '0+', label: 'Projects Delivered' },
-    { value: '0%', label: 'Client Satisfaction' },
     { value: '24/7', label: 'Support Available' },
-    { value: '0+', label: 'Government Contracts' },
   ];
 
   const partners = [
@@ -167,7 +164,7 @@ const HomePage: React.FC = () => {
         <Container maxWidth="lg">
           <Grid container spacing={3}>
             {stats.map((stat) => (
-              <Grid item xs={6} md={3} key={stat.label}>
+              <Grid item xs={12} key={stat.label}>
                 <Box sx={{ textAlign: 'center' }}>
                   <Typography variant="h3" color="primary" fontWeight={700}>
                     {stat.value}
@@ -196,14 +193,14 @@ const HomePage: React.FC = () => {
           <Grid container spacing={4}>
             {services.map((service) => (
               <Grid item xs={12} md={4} key={service.title}>
-                <Card 
-                  sx={{ 
+                <Card
+                  sx={{
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column',
-                    transition: 'transform 0.3s',
+                    transition: 'all 0.3s ease',
                     '&:hover': {
-                      transform: 'translateY(-8px)',
+                      boxShadow: 6,
                     }
                   }}
                 >
