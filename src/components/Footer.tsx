@@ -77,9 +77,9 @@ const Footer: React.FC = () => {
               >
                 <Twitter />
               </IconButton>
-              <IconButton 
+              <IconButton
                 sx={{ color: 'white' }}
-                href="https://github.com"
+                href="https://github.com/Scriptstudio8"
                 target="_blank"
                 aria-label="GitHub"
               >
@@ -122,14 +122,22 @@ const Footer: React.FC = () => {
 
           <Grid item xs={12} sm={6} md={2}>
             <Typography variant="h6" gutterBottom fontWeight={600}>
-              Resources
+              Knowledge
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Link
                 color="inherit"
                 underline="hover"
                 sx={{ cursor: 'pointer' }}
-                onClick={() => navigate('/resources/case-studies')}
+                onClick={() => navigate('/knowledge/blog')}
+              >
+                Blog
+              </Link>
+              <Link
+                color="inherit"
+                underline="hover"
+                sx={{ cursor: 'pointer' }}
+                onClick={() => navigate('/knowledge/case-studies')}
               >
                 Case Studies
               </Link>
@@ -137,25 +145,9 @@ const Footer: React.FC = () => {
                 color="inherit"
                 underline="hover"
                 sx={{ cursor: 'pointer' }}
-                onClick={() => navigate('/resources/blog')}
-              >
-                Blog
-              </Link>
-              <Link
-                color="inherit"
-                underline="hover"
-                href="/CapabilityStatement.pdf"
-                download="CapabilityStatement.pdf"
-                sx={{ cursor: 'pointer' }}
+                onClick={() => navigate('/capability-statement')}
               >
                 Capability Statement
-              </Link>
-              <Link
-                color="inherit"
-                underline="hover"               
-                sx={{ cursor: 'pointer' }}
-              >
-                White Papers
               </Link>
             </Box>
           </Grid>
@@ -179,13 +171,6 @@ const Footer: React.FC = () => {
                 sx={{ cursor: 'pointer' }}
               >
                 Leadership
-              </Link>
-              <Link
-                color="inherit"
-                underline="hover"
-                sx={{ cursor: 'pointer' }}
-              >
-                Careers
               </Link>
               {/* <Link
                 color="inherit"

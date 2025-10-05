@@ -59,12 +59,12 @@ const ContactPage: React.FC = () => {
 
   const offices = [
     {
-      location: 'Washington, (Headquarters)',
-      address: '8012 237th Street CT E',
-      city: 'Washington, 98338',
-      phone: '(202) 555-0100',
+      location: 'Headquarters',
+      address: 'Intellusia Studios LLC',
+      city: 'Graham, WA 98338',
+      phone: '(916) 660-3509',
     },
-    
+
   ];
 
   return (
@@ -218,10 +218,10 @@ const ContactPage: React.FC = () => {
                     <Phone sx={{ mr: 2, color: 'primary.main' }} />
                     <Box>
                       <Typography variant="body2" color="text.secondary">
-                        Main Line
+                        Phone
                       </Typography>
                       <Typography variant="body1">
-                        1-800-INTELLI
+                        (916) 660-3509
                       </Typography>
                     </Box>
                   </Box>
@@ -232,7 +232,7 @@ const ContactPage: React.FC = () => {
                         Email
                       </Typography>
                       <Typography variant="body1">
-                        info@intellusiastudios.com
+                        fredmckenzie@scriptstudio8.com
                       </Typography>
                     </Box>
                   </Box>
@@ -243,7 +243,7 @@ const ContactPage: React.FC = () => {
                         Support
                       </Typography>
                       <Typography variant="body1">
-                        support@intellusiastudios.com
+                        support@scriptstudio8.com
                       </Typography>
                     </Box>
                   </Box>
@@ -257,17 +257,11 @@ const ContactPage: React.FC = () => {
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                     <AccessTime sx={{ mr: 2, color: 'primary.main' }} />
                     <Box>
-                      <Typography variant="body2">
-                        Monday - Friday
-                      </Typography>
                       <Typography variant="body1" fontWeight={500}>
-                        8:00 AM - 6:00 PM EST
+                        24/7
                       </Typography>
                     </Box>
                   </Box>
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                    24/7 emergency support available for managed service clients
-                  </Typography>
                 </Paper>
 
                 {/* Government Contracts */}
@@ -279,13 +273,13 @@ const ContactPage: React.FC = () => {
                     For government procurement inquiries:
                   </Typography>
                   <Typography variant="body1" fontWeight={500}>
-                    contracts@intellusiastudios.com
+                    fredmckenzie@scriptstudio8.com
                   </Typography>
                   <Typography variant="body2" sx={{ mt: 2 }}>
-                    CAGE Code: 1ABC2
+                    CAGE Code: 15GM7
                   </Typography>
                   <Typography variant="body2">
-                    DUNS: 123456789
+                    DUNS: 14-483-9315
                   </Typography>
                 </Paper>
               </Box>

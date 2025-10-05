@@ -9,10 +9,10 @@ import CustomSoftwarePage from './pages/services/CustomSoftwarePage';
 import ManagedITPage from './pages/services/ManagedITPage';
 import LogisticsPage from './pages/services/LogisticsPage';
 import AboutPage from './pages/AboutPage';
-import ResourcesPage from './pages/ResourcesPage';
 import ContactPage from './pages/ContactPage';
 import CaseStudiesPage from './pages/resources/CaseStudiesPage';
 import BlogPage from './pages/resources/BlogPage';
+import CapabilityStatementPage from './pages/CapabilityStatementPage';
 
 function App() {
   return (
@@ -26,9 +26,9 @@ function App() {
             <Route path="/services/managed-it" element={<ManagedITPage />} />
             <Route path="/services/logistics" element={<LogisticsPage />} />
             <Route path="/about" element={<AboutPage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
-            <Route path="/resources/case-studies" element={<CaseStudiesPage />} />
-            <Route path="/resources/blog" element={<BlogPage />} />
+            <Route path="/knowledge/case-studies" element={<CaseStudiesPage />} />
+            <Route path="/knowledge/blog" element={<BlogPage />} />
+            <Route path="/capability-statement" element={<CapabilityStatementPage />} />
             <Route path="/contact" element={<ContactPage />} />
           </Routes>
         </Layout>

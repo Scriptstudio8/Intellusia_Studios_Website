@@ -86,16 +86,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       path: '/about',
     },
     {
-      label: 'Resources',
-      path: '/resources',
+      label: 'Knowledge',
+      path: '/knowledge',
       submenu: [
         {
-          label: 'Case Studies',
-          path: '/resources/case-studies',
+          label: 'Blog',
+          path: '/knowledge/blog',
         },
         {
-          label: 'Blog',
-          path: '/resources/blog',
+          label: 'Case Studies',
+          path: '/knowledge/case-studies',
         },
       ],
     },
@@ -116,7 +116,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 if (item.submenu) {
                   if (item.label === 'Services') {
                     setServicesOpen(!servicesOpen);
-                  } else if (item.label === 'Resources') {
+                  } else if (item.label === 'Knowledge') {
                     setResourcesOpen(!resourcesOpen);
                   }
                 } else {
@@ -129,7 +129,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               {item.submenu && (
                 <>
                   {item.label === 'Services' && (servicesOpen ? <ExpandLess /> : <ExpandMore />)}
-                  {item.label === 'Resources' && (resourcesOpen ? <ExpandLess /> : <ExpandMore />)}
+                  {item.label === 'Knowledge' && (resourcesOpen ? <ExpandLess /> : <ExpandMore />)}
                 </>
               )}
             </ListItemButton>
@@ -193,7 +193,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     onMouseEnter={(e) => {
                       if (item.submenu) {
                         if (item.label === 'Services') setServicesOpen(true);
-                        if (item.label === 'Resources') setResourcesOpen(true);
+                        if (item.label === 'Knowledge') setResourcesOpen(true);
                       }
                     }}
                     sx={{
@@ -214,15 +214,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                           pt: 1,
                           minWidth: 280,
                           display: item.label === 'Services' ? (servicesOpen ? 'block' : 'none') :
-                                   item.label === 'Resources' ? (resourcesOpen ? 'block' : 'none') : 'none',
+                                   item.label === 'Knowledge' ? (resourcesOpen ? 'block' : 'none') : 'none',
                         }}
                         onMouseEnter={() => {
                           if (item.label === 'Services') setServicesOpen(true);
-                          if (item.label === 'Resources') setResourcesOpen(true);
+                          if (item.label === 'Knowledge') setResourcesOpen(true);
                         }}
                         onMouseLeave={() => {
                           if (item.label === 'Services') setServicesOpen(false);
-                          if (item.label === 'Resources') setResourcesOpen(false);
+                          if (item.label === 'Knowledge') setResourcesOpen(false);
                         }}
                       >
                         {item.submenu.map((subItem) => (
