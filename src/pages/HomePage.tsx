@@ -71,21 +71,34 @@ const HomePage: React.FC = () => {
       {/* Hero Section */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #1e3a5f 0%, #4a6fa5 100%)',
+          backgroundImage: 'url(/home_page.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
           color: 'white',
           pt: 12,
           pb: 10,
           position: 'relative',
           overflow: 'hidden',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(30, 58, 95, 0.7)',
+            zIndex: 1,
+          },
         }}
       >
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2 }}>
           <Grid container spacing={4} alignItems="center">
             <Grid item xs={12} md={7}>
-              <Typography 
-                variant="h1" 
+              <Typography
+                variant="h1"
                 gutterBottom
-                sx={{ 
+                sx={{
                   fontSize: { xs: '2.5rem', md: '3.5rem' },
                   fontWeight: 700,
                 }}
@@ -93,7 +106,7 @@ const HomePage: React.FC = () => {
                 Transforming Supply Chain & Enterprise IT
               </Typography>
               <Typography variant="h5" sx={{ mb: 3, opacity: 0.95 }}>
-                Certified government contractor specializing in custom software development, 
+                Certified government contractor specializing in custom software development,
                 managed IT services, and logistics optimization.
               </Typography>
               <Box sx={{ display: 'flex', gap: 1, mb: 4, flexWrap: 'wrap' }}>
@@ -115,8 +128,8 @@ const HomePage: React.FC = () => {
                 />
               </Box>
               <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                <Button 
-                  variant="contained" 
+                <Button
+                  variant="contained"
                   size="large"
                   color="secondary"
                   endIcon={<ArrowForward />}
@@ -125,15 +138,15 @@ const HomePage: React.FC = () => {
                 >
                   Schedule Consultation
                 </Button>
-                <Button 
-                  variant="outlined" 
+                <Button
+                  variant="outlined"
                   size="large"
                   href="/CapabilityStatement.pdf"
                   download="CapabilityStatement.pdf"
-                  sx={{ 
-                    color: 'white', 
+                  sx={{
+                    color: 'white',
                     borderColor: 'white',
-                    py: 1.5, 
+                    py: 1.5,
                     px: 3,
                     '&:hover': {
                       borderColor: 'white',
@@ -142,25 +155,11 @@ const HomePage: React.FC = () => {
                   }}
                 >
                   Download Capability Statement
-                </Button>                
+                </Button>
               </Box>
             </Grid>
             <Grid item xs={12} md={5}>
-              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                <Box sx={{ position: 'relative' }}>
-                  <Business sx={{ fontSize: 300, opacity: 0.1 }} />
-                  <AccountBalance 
-                    sx={{ 
-                      fontSize: 150, 
-                      position: 'absolute', 
-                      top: '50%', 
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
-                      opacity: 0.3,
-                    }} 
-                  />
-                </Box>
-              </Box>
+              {/* Image is now the background */}
             </Grid>
           </Grid>
         </Container>
