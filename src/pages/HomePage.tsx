@@ -87,7 +87,7 @@ const HomePage: React.FC = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(30, 58, 95, 0.7)',
+            backgroundColor: 'rgba(30, 58, 95, 0.4)',
             zIndex: 1,
           },
         }}
