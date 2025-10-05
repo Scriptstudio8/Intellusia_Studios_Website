@@ -196,13 +196,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                         if (item.label === 'Resources') setResourcesOpen(true);
                       }
                     }}
-                    onMouseLeave={() => {
-                      if (item.submenu) {
-                        if (item.label === 'Services') setServicesOpen(false);
-                        if (item.label === 'Resources') setResourcesOpen(false);
-                      }
-                    }}
-                    sx={{ 
+                    sx={{
                       fontWeight: 500,
                       position: item.submenu ? 'relative' : 'static',
                     }}
@@ -217,9 +211,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                           bgcolor: 'background.paper',
                           boxShadow: 3,
                           borderRadius: 1,
-                          mt: 1,
+                          pt: 1,
                           minWidth: 280,
-                          display: item.label === 'Services' ? (servicesOpen ? 'block' : 'none') : 
+                          display: item.label === 'Services' ? (servicesOpen ? 'block' : 'none') :
                                    item.label === 'Resources' ? (resourcesOpen ? 'block' : 'none') : 'none',
                         }}
                         onMouseEnter={() => {
