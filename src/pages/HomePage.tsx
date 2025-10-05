@@ -55,12 +55,12 @@ const HomePage: React.FC = () => {
     },
   ];
 
-  const stats = [
-    { value: '0+', label: 'Projects Delivered' },
-    { value: '0%', label: 'Client Satisfaction' },
-    { value: '24/7', label: 'Support Available' },
-    { value: '0+', label: 'Government Contracts' },
-  ];
+  // const stats = [
+  //   { value: '0+', label: 'Projects Delivered' },
+  //   { value: '0%', label: 'Client Satisfaction' },
+  //   { value: '24/7', label: 'Support Available' },
+  //   { value: '0+', label: 'Government Contracts' },
+  // ];
 
   const partners = [
    '',
@@ -163,7 +163,7 @@ const HomePage: React.FC = () => {
       </Box>
 
       {/* Stats Section */}
-      <Box sx={{ bgcolor: 'background.default', py: 6 }}>
+      {/* <Box sx={{ bgcolor: 'background.default', py: 6 }}>
         <Container maxWidth="lg">
           <Grid container spacing={3}>
             {stats.map((stat) => (
@@ -180,7 +180,7 @@ const HomePage: React.FC = () => {
             ))}
           </Grid>
         </Container>
-      </Box>
+      </Box> */}
 
       {/* Services Section */}
       <Box sx={{ py: 8 }}>
