@@ -230,12 +230,6 @@ const Footer: React.FC = () => {
             </Link>
           </Box>
         </Box>
-
-        <Box sx={{ mt: 3, textAlign: 'center' }}>
-          <Typography variant="caption" sx={{ opacity: 0.7 }}>
-            FedRAMP Ready • SOC 2 Type II Compliant • NIST Cybersecurity Framework
-          </Typography>
-        </Box>
       </Container>
     </Box>
   );
