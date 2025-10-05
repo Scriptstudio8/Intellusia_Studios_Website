@@ -238,7 +238,7 @@ const AboutPage: React.FC = () => {
       </Box>
 
       {/* Certifications & Partners */}
-      <Box sx={{ py: 8 }}>
+      {/* <Box sx={{ py: 8 }}>
         <Container maxWidth="lg">
           <Grid container spacing={6}>
             <Grid item xs={12} md={6}>
@@ -256,7 +256,7 @@ const AboutPage: React.FC = () => {
                 ))}
               </Box>
             </Grid>
-            {/* <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={6}>
               <Typography variant="h4" gutterBottom>
                 Technology Partners
               </Typography>
@@ -271,10 +271,10 @@ const AboutPage: React.FC = () => {
                   />
                 ))}
               </Box>
-            </Grid> */}
+            </Grid>
           </Grid>
         </Container>
-      </Box>
+      </Box> */}
 
       {/* Stats */}
       {/* <Box sx={{ py: 8, bgcolor: 'primary.main', color: 'white' }}>
