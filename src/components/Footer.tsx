@@ -190,13 +190,13 @@ const Footer: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Email fontSize="small" />
                 <Typography variant="body2">
-                  info@intellusiastudios.com
+                  support@scriptstudio8.com
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Phone fontSize="small" />
                 <Typography variant="body2">
-                  1-800-INTELLI
+                  (916) 660-3509
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'start', gap: 1 }}>
