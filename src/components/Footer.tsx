@@ -202,7 +202,7 @@ const Footer: React.FC = () => {
               <Box sx={{ display: 'flex', alignItems: 'start', gap: 1 }}>
                 <LocationOn fontSize="small" />
                 <Typography variant="body2">
-                  Washington, DC
+                  Washington
                 </Typography>
               </Box>
             </Box>
