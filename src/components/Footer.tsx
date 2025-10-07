@@ -165,13 +165,6 @@ const Footer: React.FC = () => {
               >
                 About Us
               </Link>
-              <Link
-                color="inherit"
-                underline="hover"
-                sx={{ cursor: 'pointer' }}
-              >
-                Leadership
-              </Link>
               {/* <Link
                 color="inherit"
                 underline="hover"
