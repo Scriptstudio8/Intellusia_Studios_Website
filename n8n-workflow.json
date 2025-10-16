@@ -1,0 +1,600 @@
+{
+  "name": "Federal Contract Intelligence & Compliance Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-trigger-1",
+      "name": "Daily Trigger - 8AM PT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Calculate date range and fiscal year context\nconst now = new Date();\nconst yesterday = new Date(now);\nyesterday.setDate(yesterday.getDate() - 1);\n\n// Determine current fiscal year (Oct 1 - Sep 30)\nconst month = now.getMonth();\nconst year = now.getFullYear();\nconst fiscalYear = month >= 9 ? year + 1 : year;\nconst fyStart = `${fiscalYear - 1}-10-01`;\nconst fyEnd = `${fiscalYear}-09-30`;\n\nconst toISO = (d, start = true) => {\n  const datePart = d.toISOString().split('T')[0];\n  return start ? `${datePart} 00:00:00` : `${datePart} 23:59:59`;\n};\n\nreturn [{\n  json: {\n    postedFrom: toISO(yesterday, true),\n    postedTo: toISO(now, false),\n    fiscalYear: fiscalYear,\n    fyStart: fyStart,\n    fyEnd: fyEnd,\n    currentDate: now.toISOString().split('T')[0]\n  }\n}];"
+      },
+      "id": "function-daterange-2",
+      "name": "Calculate Date Range & FY",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.sam.gov/prod/opportunities/v2/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "={{$credentials.httpHeaderAuth.apiKey}}"
+            },
+            {
+              "name": "postedFrom",
+              "value": "={{$json.postedFrom}}"
+            },
+            {
+              "name": "postedTo",
+              "value": "={{$json.postedTo}}"
+            },
+            {
+              "name": "ptype",
+              "value": "o,k"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-samgov-3",
+      "name": "Fetch SAM.gov Opportunities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SAMgovAPI",
+          "name": "SAM.gov API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Filter by target NAICS and enrich with contract metadata\nconst targetNAICS = ['493110', '541511', '541512'];\nconst items = [];\nconst data = $input.first().json.opportunitiesData || [];\n\n// FAR Part references for IT and Supply Chain\nconst farReferences = {\n  '493110': ['FAR Part 47 - Transportation', 'DFARS 247.3 - Transportation', 'FAR 52.247-64 Preference for Privately Owned US-Flag Commercial Vessels'],\n  '541511': ['FAR Part 39 - IT Acquisition', 'DFARS 239 - IT Acquisition', 'FAR 8.4 - GSA Schedules', 'FAR 52.204-21 Basic Safeguarding', 'FAR 52.239-1 Privacy/Security'],\n  '541512': ['FAR Part 39 - IT Acquisition', 'DFARS 239 - IT Acquisition', 'FAR 7.103 Agency-Head Responsibilities', 'FAR 52.204-21 Basic Safeguarding']\n};\n\nfor (const opp of data) {\n  const naicsArray = opp.naics || [];\n  const codes = naicsArray.map(n => String(n.code || n));\n  const matchedCodes = codes.filter(code => targetNAICS.includes(code));\n  \n  if (matchedCodes.length > 0) {\n    items.push({\n      json: {\n        opportunityId: opp.noticeId || opp.opportunityId,\n        solicitationNumber: opp.solicitationNumber || opp.noticeId,\n        title: opp.title || 'Untitled',\n        description: opp.description || '',\n        postedDate: opp.postedDate || opp.publishDate,\n        responseDeadline: opp.responseDeadLine || opp.archiveDate,\n        naicsCodes: matchedCodes,\n        primaryNAICS: matchedCodes[0],\n        setAsideType: opp.typeOfSetAside || opp.typeOfSetAsideDescription || 'None',\n        contractType: opp.type || 'Unknown',\n        estimatedValue: opp.award?.amount || null,\n        department: opp.fullParentPathName || opp.department || opp.subtierName,\n        office: opp.officeAddress?.city || opp.subtierName,\n        pointOfContact: opp.pointOfContact || [],\n        attachments: opp.resourceLinks || opp.links || [],\n        relevantFARs: farReferences[matchedCodes[0]] || [],\n        fiscalYear: $input.first().json.fiscalYear,\n        link: `https://sam.gov/opp/${opp.noticeId || opp.opportunityId}/view`\n      }\n    });\n  }\n}\n\nreturn items;"
+      },
+      "id": "function-filter-4",
+      "name": "Filter NAICS & Add FAR References",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "no-results-check",
+              "leftValue": "={{ $json.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-noresults-5",
+      "name": "Check for Results",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "mode": "stopExecution"
+      },
+      "id": "stop-6",
+      "name": "Stop - No Opportunities",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [1340, 180]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "split-7",
+      "name": "Split Into Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1340, 420]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Sentiment and opportunity analysis\nconst description = $json.description || '';\nconst title = $json.title || '';\nconst fullText = `${title} ${description}`.toLowerCase();\n\n// Positive indicators\nconst positiveKeywords = [\n  'cloud', 'agile', 'devops', 'cybersecurity', 'logistics', 'supply chain',\n  'inventory', 'warehouse', 'it modernization', 'software development',\n  'data analytics', 'automation', 'digital transformation', 'saas', 'paas',\n  'iaas', 'api', 'microservices', 'containerization', 'artificial intelligence',\n  'machine learning', 'data science', 'transportation management'\n];\n\n// Risk indicators\nconst negativeKeywords = [\n  'sole source', 'incumbent only', 'classified', 'top secret', 'ts/sci',\n  'facility clearance required', 'on-site only', 'urgent', 'immediate need',\n  'emergency', 'incumbent advantage', 'brand name'\n];\n\n// Complexity indicators\nconst complexityKeywords = [\n  'integration', 'legacy system', 'migration', 'enterprise', 'multi-phase',\n  'prototype', 'cdrl', 'performance work statement', 'statement of objectives',\n  'indefinite delivery', 'multiple award', 'gwac', 'seaport'\n];\n\n// Compliance indicators\nconst complianceKeywords = [\n  'far', 'dfar', 'cmmc', 'cybersecurity maturity', 'nist', 'fisma',\n  'section 508', 'buy american', 'trade agreements act', 'taa',\n  'small business', 'section 889', 'vpat', '800-171', 'fedramp'\n];\n\nlet positiveScore = 0;\nlet negativeScore = 0;\nlet complexityScore = 0;\nlet complianceScore = 0;\n\npositiveKeywords.forEach(kw => {\n  if (fullText.includes(kw)) positiveScore++;\n});\n\nnegativeKeywords.forEach(kw => {\n  if (fullText.includes(kw)) negativeScore++;\n});\n\ncomplexityKeywords.forEach(kw => {\n  if (fullText.includes(kw)) complexityScore++;\n});\n\ncomplianceKeywords.forEach(kw => {\n  if (fullText.includes(kw)) complianceScore++;\n});\n\n// Calculate sentiment score\nconst sentimentScore = (positiveScore * 2) - (negativeScore * 3);\n\n// Rating\nlet rating = 'Medium';\nif (sentimentScore >= 5 && negativeScore <= 1) rating = 'High';\nelse if (sentimentScore <= 0 || negativeScore >= 3) rating = 'Low';\n\n// Identify risks\nconst risks = [];\nif (fullText.includes('sole source')) risks.push('Sole source - limited competition');\nif (fullText.includes('classified') || fullText.includes('top secret')) risks.push('Requires security clearance');\nif (fullText.includes('on-site only')) risks.push('No remote work allowed');\nif (fullText.includes('incumbent')) risks.push('Incumbent advantage');\nif (fullText.includes('brand name')) risks.push('Brand name or equal restriction');\n\nreturn [{\n  json: {\n    ...$json,\n    sentiment: {\n      score: sentimentScore,\n      rating: rating,\n      positiveSignals: positiveScore,\n      negativeSignals: negativeScore,\n      complexityLevel: complexityScore > 3 ? 'High' : complexityScore > 1 ? 'Medium' : 'Low',\n      complianceRequirements: complianceScore,\n      identifiedRisks: risks,\n      opportunityFit: sentimentScore >= 3 ? 'Strong Fit' : sentimentScore >= 0 ? 'Moderate Fit' : 'Weak Fit'\n    }\n  }\n}];"
+      },
+      "id": "function-sentiment-8",
+      "name": "Sentiment Analysis",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1560, 420]
+    },
+    {
+      "parameters": {
+        "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"limit\": 500,\n  \"subawards\": false,\n  \"fields\": [\n    \"Award ID\",\n    \"Award Amount\",\n    \"Start Date\",\n    \"End Date\",\n    \"Recipient Name\",\n    \"Awarding Agency\",\n    \"Award Type\",\n    \"Contract Award Type\"\n  ],\n  \"filters\": {\n    \"naics_codes\": [\"{{ $json.primaryNAICS }}\"],\n    \"time_period\": [\n      { \n        \"start_date\": \"2020-10-01\", \n        \"end_date\": \"{{ $('Calculate Date Range & FY').item.json.currentDate }}\"\n      }\n    ],\n    \"award_type_codes\": [\"A\",\"B\",\"C\",\"D\",\"IDV_A\",\"IDV_B\",\"IDV_C\",\"IDV_D\"]\n  }\n}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "http-usaspend-hist-9",
+      "name": "Query Historical Awards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 320]
+    },
+    {
+      "parameters": {
+        "url": "https://api.usaspending.gov/api/v2/search/spending_by_award/",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"limit\": 500,\n  \"subawards\": false,\n  \"fields\": [\n    \"Award ID\",\n    \"Award Amount\",\n    \"Start Date\",\n    \"End Date\",\n    \"Recipient Name\",\n    \"Awarding Agency\",\n    \"Award Type\"\n  ],\n  \"filters\": {\n    \"naics_codes\": [\"{{ $json.primaryNAICS }}\"],\n    \"time_period\": [\n      { \n        \"start_date\": \"{{ $('Calculate Date Range & FY').item.json.fyStart }}\",\n        \"end_date\": \"{{ $('Calculate Date Range & FY').item.json.fyEnd }}\"\n      }\n    ],\n    \"award_type_codes\": [\"A\",\"B\",\"C\",\"D\"]\n  }\n}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "http-usaspend-fy-10",
+      "name": "Query Current FY Awards",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 520]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Comprehensive pricing analysis\nconst historicalData = $('Query Historical Awards').item.json.results || [];\nconst fyData = $('Query Current FY Awards').item.json.results || [];\nconst sentimentData = $('Sentiment Analysis').item.json;\n\n// Process awards function\nconst processAwards = (awards) => {\n  let total = 0;\n  let amounts = [];\n  let byType = {};\n  \n  for (const award of awards) {\n    const amt = parseFloat(award['Award Amount']) || 0;\n    if (amt > 0) {\n      amounts.push(amt);\n      total += amt;\n      \n      const type = award['Contract Award Type'] || award['Award Type'] || 'Unknown';\n      byType[type] = (byType[type] || 0) + amt;\n    }\n  }\n  \n  amounts.sort((a, b) => a - b);\n  const count = amounts.length;\n  \n  const median = count > 0 ? \n    (count % 2 === 0 ? \n      (amounts[count/2 - 1] + amounts[count/2]) / 2 : \n      amounts[Math.floor(count/2)]) : 0;\n  \n  const p25 = count > 0 ? amounts[Math.floor(count * 0.25)] : 0;\n  const p75 = count > 0 ? amounts[Math.floor(count * 0.75)] : 0;\n  const p90 = count > 0 ? amounts[Math.floor(count * 0.90)] : 0;\n  \n  return {\n    count: count,\n    total: total,\n    average: count > 0 ? total / count : null,\n    median: median,\n    min: count > 0 ? amounts[0] : null,\n    max: count > 0 ? amounts[count - 1] : null,\n    percentile25: p25,\n    percentile75: p75,\n    percentile90: p90,\n    byContractType: byType\n  };\n};\n\nconst historical = processAwards(historicalData);\nconst currentFY = processAwards(fyData);\n\n// Pricing recommendation\nconst complexityLevel = sentimentData.sentiment.complexityLevel;\nlet recommendedMin = historical.percentile25 || historical.median || historical.average;\nlet recommendedMax = historical.percentile75 || historical.median || historical.average;\n\nif (complexityLevel === 'High') {\n  recommendedMin = historical.median || historical.average;\n  recommendedMax = historical.percentile90 || historical.max;\n} else if (complexityLevel === 'Low') {\n  recommendedMin = historical.min || historical.percentile25;\n  recommendedMax = historical.median || historical.average;\n}\n\n// Pricing notes\nconst pricingNotes = [];\nif (historical.count < 5) {\n  pricingNotes.push('Limited historical data - use FAR 15.404-1(b)(2) market research');\n}\nif (currentFY.average && historical.average && currentFY.average > historical.average * 1.2) {\n  pricingNotes.push('Current FY awards trending 20%+ higher - market inflation');\n}\nif (sentimentData.setAsideType && sentimentData.setAsideType.toLowerCase().includes('small business')) {\n  pricingNotes.push('Small business set-aside - FAR 19.5 applies');\n}\n\nreturn [{\n  json: {\n    ...sentimentData,\n    pricing: {\n      historical: historical,\n      currentFiscalYear: currentFY,\n      recommendation: {\n        estimatedMin: recommendedMin,\n        estimatedMax: recommendedMax,\n        confidence: historical.count >= 10 ? 'High' : historical.count >= 5 ? 'Medium' : 'Low',\n        basis: complexityLevel === 'High' ? 'P50-P90 range due to complexity' : \n               complexityLevel === 'Low' ? 'Min-Median range for simpler work' :\n               'P25-P75 standard range'\n      },\n      contractTypeBreakdown: historical.byContractType,\n      pricingNotes: pricingNotes,\n      dataQuality: {\n        historicalSampleSize: historical.count,\n        fySampleSize: currentFY.count,\n        dateRange: '2020-present'\n      }\n    }\n  }\n}];"
+      },
+      "id": "function-pricing-11",
+      "name": "Calculate Pricing Intelligence",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [2000, 420]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Generate FAR/DFAR compliance checklist\nconst data = $json;\nconst naics = data.primaryNAICS;\nconst setAside = data.setAsideType || '';\nconst dept = data.department || '';\nconst isDOD = /defense|army|navy|air force|marine|dod/i.test(dept);\n\nconst checklist = [];\n\n// Universal requirements\nchecklist.push({\n  category: 'Registration',\n  requirement: 'FAR 52.204-7 System for Award Management',\n  action: 'Ensure SAM.gov registration is active and CAGE code valid',\n  priority: 'Critical'\n});\n\nchecklist.push({\n  category: 'Representations',\n  requirement: 'FAR 52.204-8 Annual Representations and Certifications',\n  action: 'Complete annual reps & certs in SAM.gov',\n  priority: 'Critical'\n});\n\n// IT-specific (NAICS 541511, 541512)\nif (naics === '541511' || naics === '541512') {\n  checklist.push({\n    category: 'IT Acquisition',\n    requirement: 'FAR 39.101 IT Acquisition Policy',\n    action: 'Review agency IT security requirements and Section 508 accessibility',\n    priority: 'High'\n  });\n  \n  checklist.push({\n    category: 'Cybersecurity',\n    requirement: 'FAR 52.204-21 Basic Safeguarding of Covered Contractor Information Systems',\n    action: 'Implement NIST SP 800-171 controls if handling CUI',\n    priority: 'Critical'\n  });\n  \n  if (isDOD) {\n    checklist.push({\n      category: 'DOD Cybersecurity',\n      requirement: 'DFARS 252.204-7012 Safeguarding Covered Defense Information',\n      action: 'Achieve required CMMC level per solicitation requirements',\n      priority: 'Critical'\n    });\n    \n    checklist.push({\n      category: 'Supply Chain Security',\n      requirement: 'DFARS 252.204-7021 Section 889 Prohibition',\n      action: 'Ensure no covered telecommunications equipment or services',\n      priority: 'Critical'\n    });\n    \n    checklist.push({\n      category: 'Cloud Services',\n      requirement: 'DFARS 252.239-7010 Cloud Computing Services',\n      action: 'Verify FedRAMP authorization at required impact level',\n      priority: 'High'\n    });\n  }\n}\n\n// Supply Chain/Warehousing (NAICS 493110)\nif (naics === '493110') {\n  checklist.push({\n    category: 'Transportation',\n    requirement: 'FAR Part 47 Transportation Services',\n    action: 'Review transportation clauses and insurance requirements',\n    priority: 'High'\n  });\n  \n  if (isDOD) {\n    checklist.push({\n      category: 'DOD Transportation',\n      requirement: 'DFARS 252.247-7023 Transportation of Supplies by Sea',\n      action: 'Comply with cargo preference requirements if shipping by sea',\n      priority: 'Medium'\n    });\n  }\n}\n\n// Small Business Set-Aside\nif (/small business|8\\(a\\)|hubzone|wosb|edwosb|sdvosb/i.test(setAside)) {\n  checklist.push({\n    category: 'Small Business',\n    requirement: 'FAR 19.701 Limitations on Subcontracting',\n    action: `Review subcontracting limitations for ${setAside} set-aside`,\n    priority: 'Critical'\n  });\n  \n  checklist.push({\n    category: 'Small Business',\n    requirement: 'SBA Size Standards 13 CFR 121',\n    action: `Verify your business meets size standard for NAICS ${naics}`,\n    priority: 'Critical'\n  });\n}\n\n// Buy American & Trade Agreements\nchecklist.push({\n  category: 'Domestic Preference',\n  requirement: 'FAR 52.225-1/3 Buy American Act',\n  action: 'Verify products meet domestic content requirements or qualify for exception',\n  priority: 'High'\n});\n\nchecklist.push({\n  category: 'Trade Agreements',\n  requirement: 'FAR 52.225-5 Trade Agreements Act',\n  action: 'Ensure products from designated countries if TAA applies',\n  priority: 'Medium'\n});\n\n// Wage determinations for services\nif (naics === '493110') {\n  checklist.push({\n    category: 'Wage Requirements',\n    requirement: 'FAR 22.10 Service Contract Labor Standards',\n    action: 'Obtain wage determination from SAM.gov and include in pricing',\n    priority: 'High'\n  });\n}\n\nreturn [{\n  json: {\n    ...data,\n    compliance: {\n      checklist: checklist,\n      isDOD: isDOD,\n      applicableFARs: data.relevantFARs,\n      criticalItemCount: checklist.filter(c => c.priority === 'Critical').length,\n      highItemCount: checklist.filter(c => c.priority === 'High').length\n    }\n  }\n}];"
+      },
+      "id": "function-compliance-12",
+      "name": "Generate Compliance Checklist",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [2220, 420]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SPREADSHEET_ID_HERE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "Opp ID": "={{ $json.opportunityId }}",
+            "Solicitation": "={{ $json.solicitationNumber }}",
+            "Title": "={{ $json.title }}",
+            "NAICS": "={{ $json.naicsCodes.join(', ') }}",
+            "Department": "={{ $json.department }}",
+            "Deadline": "={{ $json.responseDeadline }}",
+            "Set-Aside": "={{ $json.setAsideType }}",
+            "Fit": "={{ $json.sentiment.opportunityFit }}",
+            "Score": "={{ $json.sentiment.score }}",
+            "Complexity": "={{ $json.sentiment.complexityLevel }}",
+            "Risks": "={{ $json.sentiment.identifiedRisks.join('; ') || 'None' }}",
+            "Hist Avg": "={{ $json.pricing.historical.average ? Math.round($json.pricing.historical.average) : 'N/A' }}",
+            "FY Avg": "={{ $json.pricing.currentFiscalYear.average ? Math.round($json.pricing.currentFiscalYear.average) : 'N/A' }}",
+            "Est Min": "={{ $json.pricing.recommendation.estimatedMin ? Math.round($json.pricing.recommendation.estimatedMin) : 'N/A' }}",
+            "Est Max": "={{ $json.pricing.recommendation.estimatedMax ? Math.round($json.pricing.recommendation.estimatedMax) : 'N/A' }}",
+            "Confidence": "={{ $json.pricing.recommendation.confidence }}",
+            "Sample Size": "={{ $json.pricing.dataQuality.historicalSampleSize }}",
+            "Critical": "={{ $json.compliance.criticalItemCount }}",
+            "DOD": "={{ $json.compliance.isDOD ? 'Yes' : 'No' }}",
+            "Link": "={{ $json.link }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "gsheets-append-13",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [2440, 420],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Format comprehensive email report\nconst opp = $json;\nconst pricing = opp.pricing;\nconst sentiment = opp.sentiment;\nconst compliance = opp.compliance;\n\nconst formatCurrency = (val) => {\n  if (!val) return 'N/A';\n  return '$' + val.toLocaleString('en-US', {maximumFractionDigits: 0});\n};\n\nconst criticalItems = compliance.checklist.filter(c => c.priority === 'Critical');\nconst highItems = compliance.checklist.filter(c => c.priority === 'High');\n\nconst emailBody = `\n🎯 NEW FEDERAL CONTRACT OPPORTUNITY\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nOPPORTUNITY DETAILS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nTitle: ${opp.title}\nSolicitation #: ${opp.solicitationNumber}\nOpportunity ID: ${opp.opportunityId}\nDepartment/Agency: ${opp.department}\nNAICS Code(s): ${opp.naicsCodes.join(', ')}\nSet-Aside Type: ${opp.setAsideType}\n\nResponse Deadline: ${opp.responseDeadline || 'TBD - Check SAM.gov'}\nPosted Date: ${opp.postedDate}\n\nDirect Link: ${opp.link}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📊 OPPORTUNITY ASSESSMENT\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🎯 Overall Fit: ${sentiment.opportunityFit}\n📈 Sentiment Score: ${sentiment.score}/10\n⚙️  Complexity Level: ${sentiment.complexityLevel}\n✅ Positive Signals: ${sentiment.positiveSignals}\n⚠️  Risk Factors: ${sentiment.negativeSignals}\n\n${sentiment.identifiedRisks.length > 0 ? `⚠️  IDENTIFIED RISKS:\n${sentiment.identifiedRisks.map(r => `   • ${r}`).join('\\n')}\n` : '✓ No major risks identified in initial analysis'}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💰 PRICING INTELLIGENCE\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nBased on ${pricing.dataQuality.historicalSampleSize} historical awards (2020-present)\n\n📊 HISTORICAL PERFORMANCE (All Years):\n   Average Award:    ${formatCurrency(pricing.historical.average)}\n   Median Award:     ${formatCurrency(pricing.historical.median)}\n   Award Range:      ${formatCurrency(pricing.historical.min)} - ${formatCurrency(pricing.historical.max)}\n   25th Percentile:  ${formatCurrency(pricing.historical.percentile25)}\n   75th Percentile:  ${formatCurrency(pricing.historical.percentile75)}\n   90th Percentile:  ${formatCurrency(pricing.historical.percentile90)}\n\n📅 CURRENT FY ${opp.fiscalYear} TRENDS:\n   Average Award:    ${formatCurrency(pricing.currentFiscalYear.average)}\n   Number of Awards: ${pricing.currentFiscalYear.count}\n   Total Obligated:  ${formatCurrency(pricing.currentFiscalYear.total)}\n\n🎯 RECOMMENDED PRICING RANGE:\n   ╔════════════════════════════════════╗\n   ║  Minimum: ${formatCurrency(pricing.recommendation.estimatedMin).padEnd(22)}║\n   ║  Maximum: ${formatCurrency(pricing.recommendation.estimatedMax).padEnd(22)}║\n   ╚════════════════════════════════════╝\n   \n   Confidence Level: ${pricing.recommendation.confidence}\n   Pricing Basis: ${pricing.recommendation.basis}\n\n${pricing.pricingNotes.length > 0 ? `📌 PRICING CONSIDERATIONS:\n${pricing.pricingNotes.map(n => `   • ${n}`).join('\\n')}\n` : ''}\n${Object.keys(pricing.contractTypeBreakdown).length > 0 ? `\n📋 Contract Type Breakdown:\n${Object.entries(pricing.contractTypeBreakdown).map(([type, amt]) => `   ${type}: ${formatCurrency(amt)}`).join('\\n')}\n` : ''}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n✅ FAR/DFAR COMPLIANCE CHECKLIST\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n${compliance.isDOD ? '🔴 DOD CONTRACT - Enhanced DFARS requirements apply\n' : ''}${compliance.criticalItemCount} Critical | ${compliance.highItemCount} High Priority Items\n\n🚨 CRITICAL REQUIREMENTS:\n${criticalItems.map((c, i) => `\n${i + 1}. ${c.requirement}\n   Category: ${c.category}\n   Action Required: ${c.action}`).join('\\n')}\n\n⚡ HIGH PRIORITY REQUIREMENTS:\n${highItems.map((c, i) => `\n${i + 1}. ${c.requirement}\n   Category: ${c.category}\n   Action Required: ${c.action}`).join('\\n')}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🎯 NEXT STEPS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n1. ✓ Review full solicitation and attachments at SAM.gov\n2. ✓ Complete all compliance items listed above\n3. ✓ Conduct detailed pricing analysis per FAR 15.404-1\n4. ✓ Prepare technical proposal addressing all requirements\n5. ✓ Develop past performance references (FAR 15.305)\n6. ✓ Submit proposal before deadline: ${opp.responseDeadline || 'TBD'}\n\n🔗 Direct Link to Opportunity:\n${opp.link}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n📧 This automated report was generated by Federal Contract Intelligence Workflow\n📊 Data Sources: SAM.gov Opportunity Management API, USAspending.gov API\n⚖️  Compliance Guidance: FAR/DFAR References (consult legal counsel for interpretation)\n\n`;\n\nreturn [{\n  json: {\n    emailSubject: `${sentiment.opportunityFit === 'Strong Fit' ? '🎯 HIGH PRIORITY' : sentiment.opportunityFit === 'Moderate Fit' ? '📊 MODERATE' : '📋 LOW'} - ${opp.title.substring(0, 50)}${opp.title.length > 50 ? '...' : ''}`,\n    emailBody: emailBody,\n    opportunityFit: sentiment.opportunityFit,\n    opportunityData: opp\n  }\n}];"
+      },
+      "id": "function-email-14",
+      "name": "Format Email Report",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [2660, 420]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "strong-fit-check",
+              "leftValue": "={{ $json.opportunityFit }}",
+              "rightValue": "Strong Fit",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-priority-15",
+      "name": "Check Priority Level",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [2880, 420]
+    },
+    {
+      "parameters": {
+        "sendTo": "leadership@yourcompany.com",
+        "subject": "={{ $json.emailSubject }}",
+        "emailType": "text",
+        "message": "={{ $json.emailBody }}",
+        "options": {
+          "ccList": "contracts@yourcompany.com"
+        }
+      },
+      "id": "gmail-priority-16",
+      "name": "Email - High Priority to Leadership",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [3100, 320],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "contracts@yourcompany.com",
+        "subject": "={{ $json.emailSubject }}",
+        "emailType": "text",
+        "message": "={{ $json.emailBody }}",
+        "options": {}
+      },
+      "id": "gmail-standard-17",
+      "name": "Email - Standard Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [3100, 520],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail OAuth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "loop-check",
+              "leftValue": "={{ $('Split Into Items').context.noItemsLeft }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-loop-18",
+      "name": "More Items to Process?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [3320, 420]
+    },
+    {
+      "parameters": {},
+      "id": "noop-end-19",
+      "name": "Processing Complete",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [3540, 520]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Trigger - 8AM PT": {
+      "main": [
+        [
+          {
+            "node": "Calculate Date Range & FY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Date Range & FY": {
+      "main": [
+        [
+          {
+            "node": "Fetch SAM.gov Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SAM.gov Opportunities": {
+      "main": [
+        [
+          {
+            "node": "Filter NAICS & Add FAR References",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter NAICS & Add FAR References": {
+      "main": [
+        [
+          {
+            "node": "Check for Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Results": {
+      "main": [
+        [
+          {
+            "node": "Stop - No Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split Into Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Into Items": {
+      "main": [
+        [
+          {
+            "node": "Sentiment Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentiment Analysis": {
+      "main": [
+        [
+          {
+            "node": "Query Historical Awards",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Query Current FY Awards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Historical Awards": {
+      "main": [
+        [
+          {
+            "node": "Calculate Pricing Intelligence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Current FY Awards": {
+      "main": [
+        [
+          {
+            "node": "Calculate Pricing Intelligence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Pricing Intelligence": {
+      "main": [
+        [
+          {
+            "node": "Generate Compliance Checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Compliance Checklist": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Email Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Google Sheets": {
+      "main": [
+        []
+      ]
+    },
+    "Format Email Report": {
+      "main": [
+        [
+          {
+            "node": "Check Priority Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Priority Level": {
+      "main": [
+        [
+          {
+            "node": "Email - High Priority to Leadership",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email - Standard Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email - High Priority to Leadership": {
+      "main": [
+        [
+          {
+            "node": "More Items to Process?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email - Standard Alert": {
+      "main": [
+        [
+          {
+            "node": "More Items to Process?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "More Items to Process?": {
+      "main": [
+        [
+          {
+            "node": "Split Into Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Processing Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "instanceId": "your-n8n-instance"
+  },
+  "id": "federal-contract-workflow",
+  "tags": []
+}
